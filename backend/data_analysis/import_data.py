@@ -1,6 +1,8 @@
 from pathlib import Path
 import pandas as pd
 
+from backend.data_analysis.download_data import download_data
+
 DATA_DIRECTORY = Path(__file__).parent / "data_files"
 
 
@@ -9,10 +11,8 @@ def import_dataframe(file_name: str, **kwargs) -> pd.DataFrame:
     path = DATA_DIRECTORY / file_name
     if path.suffix != ".csv":
         raise ValueError(f"not a csv file: {file_name}")
-    if not path.exists():
-        raise FileNotFoundError(
-            f"{path} not found, run: uv run python backend/data-analysis/download_data.py"
-        )
+    while not path.exists():
+        download_data()
     return pd.read_csv(path, **kwargs)
 
 

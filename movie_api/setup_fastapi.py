@@ -32,6 +32,12 @@ def get_movie_row(id: int) -> dict:
     return to_records(result)[0]
 
 
+# all movies
+@app.get("/movie/information/all", status_code=status.HTTP_200_OK)
+def get_movie_information_card():
+    """returns all movies with all information; empty list if none"""
+    return to_records(movies)
+
 # id, title conversion
 @app.get("/movie/information/{id}", status_code=status.HTTP_200_OK)
 def certain_movie_information(id: int):
@@ -48,25 +54,17 @@ def get_movie_id(title: str):
     return {"title": result.iloc[0]["title"], "movieId": int(result.iloc[0]["movieId"])}
 
 
-# all movies
-@app.get("/movie/information/all", status_code=status.HTTP_200_OK)
-def get_movie_information_card():
-    """returns all movies with all information; empty list if none"""
-    return to_records(movies)
-
 
 # genre
 @app.get("/movie/genres/{id}", status_code=status.HTTP_200_OK)
 def certain_movie_genres(id: int):
     """returns the genres of a certain movie"""
     movie = get_movie_row(id)
-    return {"movieId": id, "genres": movie["genres"].split("|")}
-
+    return {"movieId": id, "genres": movie["genres"]}
 
 @app.get("/movie/genre/{genre}/all", status_code=status.HTTP_200_OK)
 def movies_by_genre(genre: str):
-    """returns all movies with a certain genre"""
-    mask = movies["genres"].str.split("|")
+    mask = movies["genres"].apply(lambda genres: genre in genres)
     return to_records(movies[mask])
 
 
