@@ -9,8 +9,6 @@ Run this once after cloning:
 import io
 import zipfile
 from pathlib import Path
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 
 import requests
 
