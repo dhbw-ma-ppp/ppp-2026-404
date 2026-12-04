@@ -136,7 +136,7 @@ button:disabled {
 }
 
 /* Sichtbarer Fokus bei Bedienung mit der Tastatur */
-:where(input, select, button):focus-visible {
+:where(a, input, select, button):focus-visible {
     outline: 3px solid #831e36;
     outline-offset: 3px;
 }
