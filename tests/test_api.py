@@ -1,6 +1,9 @@
 import pytest
 from starlette.testclient import TestClient
-from movie_api.setup_fastapi import app
+from urllib.parse import quote
+from movie_api.setup_fastapi import app, movies
+
+title = movies.iloc[0]["title"]
 
 client = TestClient(app)
 
@@ -10,16 +13,15 @@ client = TestClient(app)
     [
         "/movie/information/all",
         "/movie/information/1",
-        "/movie/Toy%20Story",
+        f"/movie/id/{quote(title, safe='')}",
         "/movie/genres/1",
-        "/movie/Comedy/all",
-        "/movie/4/all",
+        "/movie/genre/Comedy/all",
         "/movie/rating/1",
-        "/movie/moviefield/1",
-        "/movie/Action/all",
-        "/movie/random",
+        "/movie/rating/min/4/all",
+        "/movie/field/1/title",
+        "/movie/by-field/genres/Action/all",
+        "/movie/random?n=5",
         "/movie/search/Toy",
-        "/movie/Toy%20Story/5/Animation",
     ],
 )
 def test_fast_api(endpoint):
