@@ -152,5 +152,6 @@ def build_recommender() -> SvdRecommender:
     """Load the data and train the recommender (takes a few seconds)."""
     return SvdRecommender().fit(load_ratings(), load_movies())
 
+
 recommender = build_recommender()
 print(recommender.similar_movies(1).to_string())
