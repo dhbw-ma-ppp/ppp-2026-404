@@ -114,10 +114,21 @@ def get_random_movies(n: int = Query(5, ge=1, le=50)):
 
 @app.get("/movie/search/{query}", status_code=status.HTTP_200_OK)
 def get_movie_search_result(query: str):
-    """returns all movies whose title contains the query"""
+    """Returns matching movies including their ratings."""
     mask = movies["title"].str.contains(query, case=False, regex=False)
-    return to_records(movies[mask])
 
+    avg_ratings = ratings.groupby("movieId")["rating"].agg(
+        average_rating="mean",
+        count="count"
+    ).reset_index()
+
+    avg_ratings["average_rating"] = avg_ratings["average_rating"].round(2)
+
+    result = movies[mask].merge(avg_ratings, on="movieId", how="left")
+
+    result["count"] = result["count"].fillna(0).astype(int)
+
+    return to_records(result)
 
 # # ---------- Neuer Film ----------
 # @app.post("/movie", status_code=status.HTTP_201_CREATED)
