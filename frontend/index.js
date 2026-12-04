@@ -57,6 +57,16 @@ async function showSearchResults() {
                 item.appendChild(genres);
             }
 
+            const rating = document.createElement("span");
+            rating.className = "movie-rating";
+            if (movie.rating != null) {
+                rating.textContent = ` · Rating: ${movie.rating}`;
+            }
+            else {
+                rating.textContent = " · Not yet rated";
+            }
+            item.appendChild(rating);
+
             // Der fertige Eintrag kommt in <ul id="search-results">.
             resultsList.appendChild(item);
         }
