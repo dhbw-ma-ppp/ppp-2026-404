@@ -7,3 +7,6 @@ __pycache__/
 .streamlit/secrets.toml
 # local databases; commit a script that builds them instead
 *.db
+# MovieLens data: the licence forbids redistributing it.
+# Get it with: uv run python backend/data-analysis/download_data.py
+backend/data-analysis/data_files/
