@@ -86,5 +86,65 @@ async function showSearchResults() {
     }
 }
 
+async function showRandomFilms() {
+    const stage = document.querySelector("#random-movie-stage");
+
+    try {
+        const response = await fetch("/movie/random?n=10");
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const movies = await response.json();
+
+        if (movies.length === 0) {
+            stage.textContent = "No films found.";
+            return;
+        }
+
+        const group = document.createElement("div");
+        group.className = "random-movie-group";
+
+        for (const movie of movies) {
+            const title = document.createElement("span");
+            title.textContent = movie.title;
+
+            if (movie.year != null) {
+                title.textContent += ` (${movie.year})`;
+            }
+            if (movie.average_rating != null) {
+                const rating = movie.average_rating.toLocaleString("en-EN");
+                title.textContent += ` · ★ ${rating}/5`;
+            }
+            else {
+                title.textContent += " · not yet rated";
+            }
+
+            group.appendChild(title);
+
+        }
+
+        // Zwei identische Gruppen sorgen für einen nahtlosen Durchlauf.
+        const copy = group.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true");
+
+        const track = document.createElement("div");
+        track.className = "random-movie-track";
+        track.append(group, copy);
+        stage.replaceChildren(track);
+    } catch (error) {
+        stage.textContent = "The films could not load.";
+        console.error("Error while loading random films:", error);
+    }
+}
+
+if (document.querySelector("#random-movie-stage")) {
+    showRandomFilms();
+}
+
+if (document.querySelector("#search-results")) {
+    showSearchResults();
+}
+
 // Durch defer in suche.html sind Überschrift, Meldung und Liste jetzt verfügbar.
-showSearchResults();

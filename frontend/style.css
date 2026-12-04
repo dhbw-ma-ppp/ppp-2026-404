@@ -207,3 +207,66 @@ main li {
 #search-results .movie-title {
     font-weight: 600;
 }
+
+.random-movies {
+    grid-column: 1 / -1;
+}
+
+.random-movie-stage {
+    display: grid;
+    align-items: center;
+    min-height: 46px;
+    padding: 10px 0;
+    overflow: hidden;
+    border: 1px solid #ded7ce;
+    border-radius: 10px;
+    background: white;
+    color: #211e20;
+}
+
+.random-movie-track {
+    display: flex;
+    width: max-content;
+    min-width: 200%;
+    animation: scroll-movies 32s linear infinite;
+}
+
+.random-movie-group {
+    display: flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.random-movie-group span {
+    padding: 0 16px;
+    white-space: nowrap;
+}
+
+/* Die zweite Titelgruppe übernimmt, sobald die erste links verschwindet. */
+@keyframes scroll-movies {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .random-movie-track {
+        width: 100%;
+        min-width: 0;
+        animation: none;
+    }
+
+    .random-movie-group {
+        flex-wrap: wrap;
+        gap: 8px 0;
+    }
+
+    .random-movie-group span {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .random-movie-group[aria-hidden="true"] {
+        display: none;
+    }
+}
