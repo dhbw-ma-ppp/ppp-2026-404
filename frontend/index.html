@@ -2,31 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Movie recommender</title>
     <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
-<header>
-    <h2>
-        The best website to ever exist
-    </h2>
-</header>
 <body>
+    <header>
+    <h2>
+        Movie recommender
+    </h2>
+    </header>
+    <main>
     <section>
-        <h2>Search movies</h2>
-        <form action="/movie-search" method="get">
-            <label for="movie-search">Movie title</label>
-            <input type="search" id="movie-search" name="title" placeholder="Enter a movie title">
-            <button type="submit">Search</button>
-        </form>
-        <!-- Hier werden später die Suchergebnisse eingefügt. -->
-        <ul id="search-results"></ul>
-        <template id="serch-result-template">
-            <li>
-                <span  class="movie-title"></span>
-                <button type="button" class="selected-movie">Rate this movie</button>
-            </li>
-        </template>
-    </section>
+    <h2>Search movies</h2>
+
+    <form action="suche.html" method="get">
+        <label for="movie-search">Movie title</label>
+        <input type="search" id="movie-search" name="title"
+               placeholder="Enter a movie title" required>
+        <button type="submit">Search</button>
+    </form>
+</section>
 
 
     <section>
@@ -63,5 +59,6 @@
             </li>
         </template>
     </section>
+    </main>
 </body>
 </html>
