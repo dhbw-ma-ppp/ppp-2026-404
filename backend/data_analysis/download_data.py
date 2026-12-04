@@ -3,7 +3,7 @@
 The license does not allow redistributing the files, so they are not in git.
 Run this once after cloning:
 
-    uv run python backend/data-analysis/download_data.py
+    uv run python backend/data_analysis/download_data.py
 """
 
 import io
