@@ -8,16 +8,26 @@ from backend.data_analysis.import_data import (
     load_ratings,
     load_tags,
 )
-
 movies = load_movies()
 ratings = load_ratings()
 tags = load_tags()
 links = load_links()
 
+from backend.model import (
+    add_rating,
+    build_recommender_with_user_ratings,
+    get_user_ratings,
+    recommend_for_user,
+)
+
+recommender = build_recommender_with_user_ratings()
+
+
+
 app = FastAPI(title="Movie recommendations")
 
 
-# json conversion
+# JSON conversion
 def to_records(df: pd.DataFrame) -> list[dict]:
     """DataFrame -> json list (NaN --> None)."""
     return df.astype(object).where(pd.notna(df), None).to_dict(orient="records")
@@ -30,6 +40,12 @@ def get_movie_row(id: int) -> dict:
     if result.empty:
         raise HTTPException(status_code=404, detail=f"Movie {id} not found")
     return to_records(result)[0]
+
+# all movies
+@app.get("/movie/information/all", status_code=status.HTTP_200_OK)
+def get_movie_information_card():
+    """returns all movies with all information; empty list if none"""
+    return to_records(movies)
 
 
 # id, title conversion
@@ -48,25 +64,18 @@ def get_movie_id(title: str):
     return {"title": result.iloc[0]["title"], "movieId": int(result.iloc[0]["movieId"])}
 
 
-# all movies
-@app.get("/movie/information/all", status_code=status.HTTP_200_OK)
-def get_movie_information_card():
-    """returns all movies with all information; empty list if none"""
-    return to_records(movies)
-
-
 # genre
 @app.get("/movie/genres/{id}", status_code=status.HTTP_200_OK)
 def certain_movie_genres(id: int):
     """returns the genres of a certain movie"""
     movie = get_movie_row(id)
-    return {"movieId": id, "genres": movie["genres"].split("|")}
+    return {"movieId": id, "genres": movie["genres"]}
 
 
 @app.get("/movie/genre/{genre}/all", status_code=status.HTTP_200_OK)
 def movies_by_genre(genre: str):
     """returns all movies with a certain genre"""
-    mask = movies["genres"].str.split("|")
+    mask = movies["genres"].apply(lambda genres: genre in genres)
     return to_records(movies[mask])
 
 
@@ -111,14 +120,37 @@ def movies_by_moviefield(field: str, value: str):
 @app.get("/movie/random", status_code=status.HTTP_200_OK)
 def get_random_movies(n: int = Query(5, ge=1, le=50)):
     """returns n random movies"""
-    return to_records(movies.sample(n=min(n, len(movies))))
+    selected = movies.sample(n=min(n, len(movies))).copy()
+    selected_ratings = ratings[ratings["movieId"].isin(selected["movieId"])]
+    averages = selected_ratings.groupby("movieId")["rating"].mean().round(2)
+    return to_records(selected.assign(average_rating=selected["movieId"].map(averages)))
+
 
 
 @app.get("/movie/search/{query}", status_code=status.HTTP_200_OK)
 def get_movie_search_result(query: str):
     """returns all movies whose title contains the query"""
     mask = movies["title"].str.contains(query, case=False, regex=False)
-    return to_records(movies[mask])
+    avg_ratings = ratings.groupby("movieId")["rating"].agg(
+        average_rating="mean",
+        count="count"
+    ).reset_index()
+
+    avg_ratings["average_rating"] = avg_ratings["average_rating"].round(2)
+
+    result = movies[mask].merge(avg_ratings, on="movieId", how="left")
+
+    result["count"] = result["count"].fillna(0).astype(int)
+
+    return to_records(result)
+
+
+# @app.get("/movie/recommendation/{id}", status_code=status.HTTP_200_OK)
+# def people_who_like_also_liked(id):
+#     """returns all movies that people also liked"""
+#     #gets function by Max
+#     return to_records(movies[mask])
+
 
 
 # # ---------- Neuer Film ----------
