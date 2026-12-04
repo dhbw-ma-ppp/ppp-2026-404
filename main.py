@@ -1,3 +1,4 @@
+import argparse
 import sys
 import subprocess
 
@@ -9,11 +10,37 @@ def run_tests_for(topic: str):
     )
     if result.returncode != 0:
         print(f"\033[91m[STARTUP] {topic.capitalize()} Tests failed\033[0m")
-        sys.exit(1)
+        return False
     print("\033[92m[STARTUP] Tests passed\033[0m")
+    return True
+
+
+def exit():
+    if server is not None:
+        server.terminate()
+        server.wait()
 
 
 if __name__ == "__main__":
-    run_tests_for("api")
-    run_tests_for("data")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--test", action="store_true")
+    args = parser.parse_args()
+
+    server = None
+    api_res = False
+    data_res = False
+    if args.test:
+        api_res = run_tests_for("api")
+        data_res = run_tests_for("data")
+
     print("\033[92m[STARTUP] Startup completed\033[0m")
+    if not args.test and not api_res or not data_res:
+        exit()
+    # Start server now
+    server = subprocess.Popen([sys.executable, "-m", "uvicorn", "movie_api.setup_fastapi:app"])
+
+    try:
+        server.wait()
+    except KeyboardInterrupt:
+        server.terminate()
+        server.wait()
