@@ -1,0 +1,189 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    background: #f6f2eb;
+    color: #211e20;
+}
+
+/* Dunkelroter Kopfbereich */
+header {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: clamp(52px, 8vw, 100px) 24px 80px;
+    background: linear-gradient(115deg, #39101c, #831e36 65%, #a43245);
+    color: #fff2db;
+}
+
+/* Dekorativer Filmstreifen */
+header::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -50%;
+    right: 7%;
+    width: clamp(90px, 16vw, 220px);
+    height: 210%;
+    transform: rotate(24deg);
+    opacity: 0.18;
+    background:
+        repeating-linear-gradient(to bottom, #fff2db 0 7px, transparent 7px 21px)
+            left 6px top / 8px 100% no-repeat,
+        repeating-linear-gradient(to bottom, #fff2db 0 7px, transparent 7px 21px)
+            right 6px top / 8px 100% no-repeat,
+        repeating-linear-gradient(to bottom, #210912 0 68px, #daa597 68px 73px);
+}
+
+h1 {
+    max-width: 1000px;
+    margin: 0 auto;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.6rem, 6vw, 5rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+}
+
+/* Seitenlayout */
+main {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 1048px;
+    margin: -32px auto 64px;
+    padding: 0 24px;
+}
+
+section {
+    min-width: 0;
+    padding: clamp(22px, 3.5vw, 38px);
+    border: 1px solid #ded7ce;
+    border-radius: 18px;
+    background: #fffdf8;
+    box-shadow: 0 6px 20px rgb(46 30 25 / 5%);
+}
+
+/* Die Suche erstreckt sich über beide Spalten. */
+main > section:first-of-type {
+    grid-column: 1 / -1;
+    box-shadow: 0 12px 32px rgb(46 30 25 / 10%);
+}
+
+h2 {
+    margin: 0 0 16px;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.045em;
+}
+
+section p {
+    margin: 0 0 18px;
+    color: #625c60;
+}
+
+/* Suchformular */
+form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 10px;
+}
+
+form label {
+    grid-column: 1 / -1;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+input, select, button {
+    min-height: 46px;
+    padding: 10px 16px;
+    border: 1px solid #ded7ce;
+    border-radius: 10px;
+    font: inherit;
+}
+
+input, select {
+    min-width: 0;
+    background: white;
+    color: #211e20;
+}
+
+/* Buttons */
+button {
+    border-color: transparent;
+    background: #831e36;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:enabled:hover {
+    background: #a32a48;
+}
+
+button:disabled {
+    border-color: #ded7ce;
+    background: #ede8e1;
+    color: #686167;
+    cursor: default;
+}
+
+/* Sichtbarer Fokus bei Bedienung mit der Tastatur */
+:where(input, select, button):focus-visible {
+    outline: 3px solid #831e36;
+    outline-offset: 3px;
+}
+
+/* Suchergebnisse, Bewertungen und Empfehlungen */
+main ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+main li {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #ded7ce;
+}
+
+#search-results li,
+#selected-movies label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.movie-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Handyansicht */
+@media (max-width: 650px) {
+    main {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: -24px;
+        padding: 0 16px;
+    }
+
+    header {
+        padding: 48px 20px 62px;
+    }
+}
+
+@media (max-width: 400px) {
+    form {
+        grid-template-columns: 1fr;
+    }
+}

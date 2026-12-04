@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<header>
+    <h2>
+        The best website to ever exist
+    </h2>
+</header>
+<body>
+    <section>
+        <h2>Search movies</h2>
+        <form action="/movie-search" method="get">
+            <label for="movie-search">Movie title</label>
+            <input type="search" id="movie-search" name="title" placeholder="Enter a movie title">
+            <button type="submit">Search</button>
+        </form>
+        <!-- Hier werden später die Suchergebnisse eingefügt. -->
+        <ul id="search-results"></ul>
+        <template id="serch-result-template">
+            <li>
+                <span  class="movie-title"></span>
+                <button type="button" class="selected-movie">Rate this movie</button>
+            </li>
+        </template>
+    </section>
+
+
+    <section>
+        <h2>Rate movies</h2>
+        <p>Give each movie a rating from 1 to 5.</p>
+        <ul id="selected-movies"></ul>
+        <template id="search-result-template">
+            <li>
+                <label>
+                    <span class="movie-title"></span>
+                    - Your rating
+                    <select class="movie-raiting">
+                        <option value="">Choose rating</option>
+                        <option value="1">1 star</option>
+                        <option value="2">2 stars</option>
+                        <option value="3">3 stars</option>
+                        <option value="4">4 stars</option>
+                        <option value="5">5 stars</option>
+                    </select>
+                </label>
+            </li>
+        </template>
+    </section>
+
+    <section>
+        <h2>Your recommendations</h2>
+
+        <ul id="recommendation-list"></ul>
+
+        <!-- Vorlage für einen empfohlenen Film -->
+        <template id="recommendation-template">
+            <li>
+                <span class="movie-title"></span>
+            </li>
+        </template>
+    </section>
+</body>
+</html>
