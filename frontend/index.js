@@ -59,12 +59,14 @@ async function showSearchResults() {
 
             const rating = document.createElement("span");
             rating.className = "movie-rating";
-            if (movie.rating != null) {
-                rating.textContent = ` · Rating: ${movie.rating}`;
+
+            if (movie.count === 0) {
+                rating.textContent = " · Not yet rated (0 ratings)";
+            } else {
+                const label = movie.count === 1 ? "rating" : "ratings";
+                rating.textContent = ` · Rating: ${movie.average_rating} (${movie.count} ${label})`;
             }
-            else {
-                rating.textContent = " · Not yet rated";
-            }
+
             item.appendChild(rating);
 
             // Der fertige Eintrag kommt in <ul id="search-results">.
