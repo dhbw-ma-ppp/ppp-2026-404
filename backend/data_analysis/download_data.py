@@ -29,8 +29,8 @@ def download_data(force: bool = False) -> None:
 
     DATA_DIRECTORY.mkdir(exist_ok=True)
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
-        # die heruntergeladene Zip direkt aus dem Arbeitsspeicher öffnen (BytesIO verhält sich wie eine Datei),
-        # damit keine temporäre Datei nötig ist
+        # open the downloaded zip file in the ram, (BytesIO acts like a file),
+        # so there is no need for temporary data
         for name in FILES:
             data = archive.read(f"ml-latest-small/{name}")
             (DATA_DIRECTORY / name).write_bytes(data)

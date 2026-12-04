@@ -27,6 +27,12 @@ def load_movies() -> pd.DataFrame:
     title = movies["title"].str.strip()
     movies["year"] = title.str.extract(r"\((\d{4})\)$", expand=False).astype("Int64")
     movies["title"] = title.str.replace(r"\s*\(\d{4}\)$", "", regex=True)
+    # extract: extracts the year the movie was published as an int
+    # raw string, \( = (, \) = ), ( and ) = group, \d = a digit, {4} = 4 times the one before so 4 digits, $ = end of text
+    # expand = single row, not a dataframe
+    # replace: replaces the year, brackets and whitespaces after the movie name with an empty string
+    # \s = whitespace
+    # regex = tells pandas that its a regular expression
 
     movies["genres"] = movies["genres"].apply(parse_genres)
     return movies[["movieId", "title", "year", "genres"]]
