@@ -38,6 +38,7 @@ def get_movie_information_card():
     """returns all movies with all information; empty list if none"""
     return to_records(movies)
 
+
 # id, title conversion
 @app.get("/movie/information/{id}", status_code=status.HTTP_200_OK)
 def certain_movie_information(id: int):
@@ -54,13 +55,13 @@ def get_movie_id(title: str):
     return {"title": result.iloc[0]["title"], "movieId": int(result.iloc[0]["movieId"])}
 
 
-
 # genre
 @app.get("/movie/genres/{id}", status_code=status.HTTP_200_OK)
 def certain_movie_genres(id: int):
     """returns the genres of a certain movie"""
     movie = get_movie_row(id)
     return {"movieId": id, "genres": movie["genres"]}
+
 
 @app.get("/movie/genre/{genre}/all", status_code=status.HTTP_200_OK)
 def movies_by_genre(genre: str):
@@ -117,10 +118,9 @@ def get_movie_search_result(query: str):
     """Returns matching movies including their ratings."""
     mask = movies["title"].str.contains(query, case=False, regex=False)
 
-    avg_ratings = ratings.groupby("movieId")["rating"].agg(
-        average_rating="mean",
-        count="count"
-    ).reset_index()
+    avg_ratings = (
+        ratings.groupby("movieId")["rating"].agg(average_rating="mean", count="count").reset_index()
+    )
 
     avg_ratings["average_rating"] = avg_ratings["average_rating"].round(2)
 
@@ -129,6 +129,7 @@ def get_movie_search_result(query: str):
     result["count"] = result["count"].fillna(0).astype(int)
 
     return to_records(result)
+
 
 # # ---------- Neuer Film ----------
 # @app.post("/movie", status_code=status.HTTP_201_CREATED)

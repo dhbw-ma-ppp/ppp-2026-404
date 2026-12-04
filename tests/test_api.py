@@ -1,8 +1,8 @@
 import pytest
 from starlette.testclient import TestClient
-from movie_api.setup_fastapi import app
 from urllib.parse import quote
 from movie_api.setup_fastapi import app, movies
+
 title = movies.iloc[0]["title"]
 
 client = TestClient(app)
