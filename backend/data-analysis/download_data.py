@@ -34,4 +34,3 @@ def download_data(force: bool = False) -> None:
         for name in FILES:
             data = archive.read(f"ml-latest-small/{name}")
             (DATA_DIRECTORY / name).write_bytes(data)
-
