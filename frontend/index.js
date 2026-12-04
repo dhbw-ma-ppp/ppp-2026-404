@@ -99,7 +99,7 @@ async function showRandomFilms() {
         const movies = await response.json();
 
         if (movies.length === 0) {
-            stage.textContent = "Keine Filme gefunden.";
+            stage.textContent = "No films found.";
             return;
         }
 
@@ -114,11 +114,11 @@ async function showRandomFilms() {
                 title.textContent += ` (${movie.year})`;
             }
             if (movie.average_rating != null) {
-                const rating = movie.average_rating.toLocaleString("de-DE");
+                const rating = movie.average_rating.toLocaleString("en-EN");
                 title.textContent += ` · ★ ${rating}/5`;
             }
             else {
-                title.textContent += " · Noch nicht bewertet";
+                title.textContent += " · not yet rated";
             }
 
             group.appendChild(title);
@@ -134,8 +134,8 @@ async function showRandomFilms() {
         track.append(group, copy);
         stage.replaceChildren(track);
     } catch (error) {
-        stage.textContent = "Die Filme konnten nicht geladen werden.";
-        console.error("Fehler beim Laden der Zufallsfilme:", error);
+        stage.textContent = "The films could not load.";
+        console.error("Error while loading random films:", error);
     }
 }
 
