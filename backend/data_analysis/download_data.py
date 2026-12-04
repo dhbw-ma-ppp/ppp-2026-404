@@ -24,8 +24,16 @@ def download_data(force: bool = False) -> None:
         return
 
     print(f"downloading {URL} ...")
-    response = requests.get(URL, timeout=60)
-    response.raise_for_status()
+    try:
+        response = requests.get(URL, timeout=(5, 60))
+        response.raise_for_status()
+    except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as exc:
+        print(f"GroupLens download failed ({exc}). Trying fast.ai ...")
+        response = requests.get(
+            "https://files.fast.ai/data/ml-latest-small.zip",
+            timeout=(10, 60),
+        )
+        response.raise_for_status()
 
     DATA_DIRECTORY.mkdir(exist_ok=True)
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
