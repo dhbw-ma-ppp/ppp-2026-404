@@ -47,10 +47,14 @@ def parse_genres(genres: str) -> list[str]:
     return genres.split("|")
 
 
-def load_ratings() -> pd.DataFrame:
-    """Ratings (0.5 to 5.0 stars) with timestamp converted to datetime."""
+def load_ratings(file_name: str = "ratings.csv") -> pd.DataFrame:
+    """Ratings (0.5 to 5.0 stars) with timestamp converted to datetime.
+
+    file_name: another ratings file in the data_files folder with the same columns,
+    e.g. "user_ratings.csv" for the ratings saved by the app.
+    """
     ratings = import_dataframe(
-        "ratings.csv",
+        file_name,
         dtype={"userId": "int64", "movieId": "int64", "rating": "float64"},
     )
     ratings["timestamp"] = pd.to_datetime(ratings["timestamp"], unit="s")

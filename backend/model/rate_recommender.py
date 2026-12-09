@@ -32,20 +32,9 @@ ALLOWED_RATINGS = [x / 2 for x in range(1, 11)]
 def load_user_ratings() -> pd.DataFrame:
     """All saved app ratings, same columns as load_ratings(); empty if nothing is saved yet."""
     if not USER_RATINGS_FILE.exists():
-        return pd.DataFrame(
-            {
-                "userId": pd.Series(dtype="int64"),
-                "movieId": pd.Series(dtype="int64"),
-                "rating": pd.Series(dtype="float64"),
-                "timestamp": pd.Series(dtype="datetime64[s]"),
-            }
-        )
-    user_ratings = pd.read_csv(
-        USER_RATINGS_FILE,
-        dtype={"userId": "int64", "movieId": "int64", "rating": "float64"},
-    )
-    user_ratings["timestamp"] = pd.to_datetime(user_ratings["timestamp"], unit="s")
-    return user_ratings
+        # same columns and types as load_ratings(), just without rows
+        return load_ratings().iloc[0:0]
+    return load_ratings(USER_RATINGS_FILE.name)
 
 
 def save_user_ratings(user_ratings: pd.DataFrame) -> None:
@@ -156,7 +145,7 @@ def build_recommender_with_user_ratings() -> SvdRecommender:
 # username = "test"
 # add_rating(recommender, username, movie_id=1, rating=5)  # Toy Story, 5 stars
 # print(
-#     f"user: {username} | user id: {find_user_id(username)} | ratings: {get_user_ratings(username)}"
+#    f"user: {username} | user id: {find_user_id(username)} | ratings: {get_user_ratings(username)}"
 # )
 # print(f"recommendations for {username}:")
 # print(recommend_for_user(recommender, username).to_string())
