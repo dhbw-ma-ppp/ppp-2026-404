@@ -141,11 +141,11 @@ def build_recommender_with_user_ratings() -> SvdRecommender:
 
 
 # test output, remove later (runs on every import of this file and saves the rating)
-#recommender = build_recommender_with_user_ratings()
-#username = "test"
+# recommender = build_recommender_with_user_ratings()
+# username = "test"
 # add_rating(recommender, username, movie_id=1, rating=5)  # Toy Story, 5 stars
-#print(
+# print(
 #    f"user: {username} | user id: {find_user_id(username)} | ratings: {get_user_ratings(username)}"
-#)
-#print(f"recommendations for {username}:")
-#print(recommend_for_user(recommender, username).to_string())
+# )
+# print(f"recommendations for {username}:")
+# print(recommend_for_user(recommender, username).to_string())
