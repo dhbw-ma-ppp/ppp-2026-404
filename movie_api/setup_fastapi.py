@@ -3,10 +3,8 @@ from fastapi import FastAPI, HTTPException, Query, status
 from fastapi.staticfiles import StaticFiles
 
 from backend.data_analysis.import_data import (
-    load_links,
     load_movies,
     load_ratings,
-    load_tags,
 )
 
 from backend.model import (
@@ -16,16 +14,10 @@ from backend.model import (
     recommend_for_user,
 )
 
-
 movies = load_movies()
 ratings = load_ratings()
-tags = load_tags()
-links = load_links()
-
 
 recommender = build_recommender_with_user_ratings()
-
-
 app = FastAPI(title="Movie recommendations")
 
 
@@ -33,91 +25,6 @@ app = FastAPI(title="Movie recommendations")
 def to_records(df: pd.DataFrame) -> list[dict]:
     """DataFrame -> json list (NaN --> None)."""
     return df.astype(object).where(pd.notna(df), None).to_dict(orient="records")
-
-
-# movie as dict
-def get_movie_row(id: int) -> dict:
-    """returns movie as dict"""
-    result = movies[movies["movieId"] == id]
-    if result.empty:
-        raise HTTPException(status_code=404, detail=f"Movie {id} not found")
-    return to_records(result)[0]
-
-
-# all movies
-@app.get("/movie/information/all", status_code=status.HTTP_200_OK)
-def get_movie_information_card():
-    """returns all movies with all information; empty list if none"""
-    return to_records(movies)
-
-
-# id, title conversion
-@app.get("/movie/information/{id}", status_code=status.HTTP_200_OK)
-def certain_movie_information(id: int):
-    """returns the movie that matches the id, 404 if it doesn't exist"""
-    return get_movie_row(id)
-
-
-@app.get("/movie/id/{title}", status_code=status.HTTP_200_OK)
-def get_movie_id(title: str):
-    """returns the movie id for a title (case-insensitive), 404 if not found"""
-    result = movies[movies["title"].str.lower() == title.lower()]
-    if result.empty:
-        raise HTTPException(status_code=404, detail=f"Movie '{title}' not found")
-    return {"title": result.iloc[0]["title"], "movieId": int(result.iloc[0]["movieId"])}
-
-
-# genre
-@app.get("/movie/genres/{id}", status_code=status.HTTP_200_OK)
-def certain_movie_genres(id: int):
-    """returns the genres of a certain movie"""
-    movie = get_movie_row(id)
-    return {"movieId": id, "genres": movie["genres"]}
-
-
-@app.get("/movie/genre/{genre}/all", status_code=status.HTTP_200_OK)
-def movies_by_genre(genre: str):
-    """returns all movies with a certain genre"""
-    mask = movies["genres"].apply(lambda genres: genre in genres)
-    return to_records(movies[mask])
-
-
-# ratings
-@app.get("/movie/rating/{id}", status_code=status.HTTP_200_OK)
-def certain_movie_rating(id: int):
-    """returns average rating and number of ratings of a movie"""
-    get_movie_row(id)  # 404 if movie doesn't exist
-    r = ratings[ratings["movieId"] == id]["rating"]
-    return {
-        "movieId": id,
-        "average_rating": round(float(r.mean()), 2) if not r.empty else None,
-        "count": int(r.size),
-    }
-
-
-@app.get("/movie/rating/min/{min_rating}/all", status_code=status.HTTP_200_OK)
-def movies_by_ratings(min_rating: float):
-    """returns all movies whose average rating is >= min_rating"""
-    avg = ratings.groupby("movieId")["rating"].mean()
-    ids = avg[avg >= min_rating].index
-    return to_records(movies[movies["movieId"].isin(ids)])
-
-
-@app.get("/movie/field/{id}/{field}", status_code=status.HTTP_200_OK)
-def certain_movie_moviefield(id: int, field: str):
-    """returns movie field of a certain movie"""
-    if field not in movies.columns:
-        raise HTTPException(status_code=400, detail=f"Unknown field '{field}'")
-    return {field: get_movie_row(id)[field]}
-
-
-@app.get("/movie/by-field/{field}/{value}/all", status_code=status.HTTP_200_OK)
-def movies_by_moviefield(field: str, value: str):
-    """returns all movies whose field contains the value"""
-    if field not in movies.columns:
-        raise HTTPException(status_code=400, detail=f"Unknown field '{field}'")
-    mask = movies[field].astype(str).str.contains(value, case=False, regex=False)
-    return to_records(movies[mask])
 
 
 @app.get("/movie/random", status_code=status.HTTP_200_OK)
@@ -144,7 +51,7 @@ def get_movie_search_result(query: str):
     return to_records(result)
 
 
-@app.get("/movie/simlar/{id}", status_code=status.HTTP_200_OK)
+@app.get("/movie/similar/{id}", status_code=status.HTTP_200_OK)
 def people_who_like_also_liked(id: int, n: int = 10):
     """returns all movies that people also liked"""
     try:
