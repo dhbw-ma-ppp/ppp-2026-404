@@ -122,8 +122,9 @@ async function showRandomFilms() {
             }
 
             group.appendChild(title);
-
         }
+
+
 
         // Zwei identische Gruppen sorgen für einen nahtlosen Durchlauf.
         const copy = group.cloneNode(true);
@@ -145,6 +146,19 @@ if (document.querySelector("#random-movie-stage")) {
 
 if (document.querySelector("#search-results")) {
     showSearchResults();
+}
+
+//Leerzeichen ausfiltern
+const searchInput = document.querySelector('input[name="title"]');
+
+if (searchInput && searchInput.from) {
+    searchInput.form.addEventListener("submit", (event) => {
+        if (searchInput.value.trim() === "") {
+            event.preventDefault();
+            searchInput.setCustomValidity("Bitte gib einen Filmtitel ein.");
+            searchInput.reportValidity();
+        }
+        });
 }
 
 // Durch defer in suche.html sind Überschrift, Meldung und Liste jetzt verfügbar.

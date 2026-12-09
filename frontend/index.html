@@ -19,8 +19,14 @@
 
     <form action="suche.html" method="get">
         <label for="movie-search">Movie title</label>
-        <input type="search" id="movie-search" name="title"
-               placeholder="Enter a movie title" required>
+        <input
+        type="text"
+        id="movie-search"
+        name="title"
+        placeholder="Enter a movie title"
+        required
+        pattern=".*\S.*"
+        title="Bitte gib einen Filmtitel ein.">
         <button type="submit">Search</button>
     </form>
 </section>
