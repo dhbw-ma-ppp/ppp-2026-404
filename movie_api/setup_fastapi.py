@@ -8,20 +8,22 @@ from backend.data_analysis.import_data import (
     load_ratings,
     load_tags,
 )
+
+# from backend.model import (
+#     SvdRecommender,
+#     add_rating,
+#     build_recommender_with_user_ratings,
+#     get_user_ratings,
+#     recommend_for_user,
+# )
+
+
 movies = load_movies()
 ratings = load_ratings()
 tags = load_tags()
 links = load_links()
 
-from backend.model import (
-    add_rating,
-    build_recommender_with_user_ratings,
-    get_user_ratings,
-    recommend_for_user,
-)
-
-recommender = build_recommender_with_user_ratings()
-
+# recommender = build_recommender_with_user_ratings()
 
 
 app = FastAPI(title="Movie recommendations")
@@ -40,6 +42,7 @@ def get_movie_row(id: int) -> dict:
     if result.empty:
         raise HTTPException(status_code=404, detail=f"Movie {id} not found")
     return to_records(result)[0]
+
 
 # all movies
 @app.get("/movie/information/all", status_code=status.HTTP_200_OK)
@@ -126,15 +129,13 @@ def get_random_movies(n: int = Query(5, ge=1, le=50)):
     return to_records(selected.assign(average_rating=selected["movieId"].map(averages)))
 
 
-
 @app.get("/movie/search/{query}", status_code=status.HTTP_200_OK)
 def get_movie_search_result(query: str):
     """returns all movies whose title contains the query"""
     mask = movies["title"].str.contains(query, case=False, regex=False)
-    avg_ratings = ratings.groupby("movieId")["rating"].agg(
-        average_rating="mean",
-        count="count"
-    ).reset_index()
+    avg_ratings = (
+        ratings.groupby("movieId")["rating"].agg(average_rating="mean", count="count").reset_index()
+    )
 
     avg_ratings["average_rating"] = avg_ratings["average_rating"].round(2)
 
@@ -145,13 +146,22 @@ def get_movie_search_result(query: str):
     return to_records(result)
 
 
+# @app.get("/movie/recommendet", status_code=status.HTTP_200_OK)
+# def get_random_movies():
+#     """returns movie recommendations"""
+#     selected = movies.sample(n=min(n, len(movies))).copy()
+#     selected_ratings = ratings[ratings["movieId"].isin(selected["movieId"])]
+#     averages = selected_ratings.groupby("movieId")["rating"].mean().round(2)
+#     return to_records(selected.assign(average_rating=selected["movieId"].map(averages)))
+#
+#
 # @app.get("/movie/recommendation/{id}", status_code=status.HTTP_200_OK)
 # def people_who_like_also_liked(id):
 #     """returns all movies that people also liked"""
-#     #gets function by Max
+#
 #     return to_records(movies[mask])
-
-
+#
+#
 
 # # ---------- Neuer Film ----------
 # @app.post("/movie", status_code=status.HTTP_201_CREATED)
