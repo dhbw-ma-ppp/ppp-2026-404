@@ -139,14 +139,3 @@ def build_recommender_with_user_ratings() -> SvdRecommender:
     """Train the model on the MovieLens ratings plus the saved app ratings."""
     ratings = pd.concat([load_ratings(), load_user_ratings()], ignore_index=True)
     return SvdRecommender().fit(ratings, load_movies())
-
-
-# test output, remove later (runs on every import of this file and saves the rating)
-# recommender = build_recommender_with_user_ratings()
-# username = "test"
-# add_rating(recommender, username, movie_id=1, rating=5)  # Toy Story, 5 stars
-# print(
-#    f"user: {username} | user id: {find_user_id(username)} | ratings: {get_user_ratings(username)}"
-# )
-# print(f"recommendations for {username}:")
-# print(recommend_for_user(recommender, username).to_string())
