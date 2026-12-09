@@ -9,15 +9,27 @@ from backend.data_analysis.import_data import (
     load_tags,
 )
 
+# from backend.model import (
+#     SvdRecommender,
+#     add_rating,
+#     build_recommender_with_user_ratings,
+#     get_user_ratings,
+#     recommend_for_user,
+# )
+
+
 movies = load_movies()
 ratings = load_ratings()
 tags = load_tags()
 links = load_links()
 
+# recommender = build_recommender_with_user_ratings()
+
+
 app = FastAPI(title="Movie recommendations")
 
 
-# json conversion
+# JSON conversion
 def to_records(df: pd.DataFrame) -> list[dict]:
     """DataFrame -> json list (NaN --> None)."""
     return df.astype(object).where(pd.notna(df), None).to_dict(orient="records")
@@ -65,6 +77,7 @@ def certain_movie_genres(id: int):
 
 @app.get("/movie/genre/{genre}/all", status_code=status.HTTP_200_OK)
 def movies_by_genre(genre: str):
+    """returns all movies with a certain genre"""
     mask = movies["genres"].apply(lambda genres: genre in genres)
     return to_records(movies[mask])
 
@@ -110,14 +123,16 @@ def movies_by_moviefield(field: str, value: str):
 @app.get("/movie/random", status_code=status.HTTP_200_OK)
 def get_random_movies(n: int = Query(5, ge=1, le=50)):
     """returns n random movies"""
-    return to_records(movies.sample(n=min(n, len(movies))))
+    selected = movies.sample(n=min(n, len(movies))).copy()
+    selected_ratings = ratings[ratings["movieId"].isin(selected["movieId"])]
+    averages = selected_ratings.groupby("movieId")["rating"].mean().round(2)
+    return to_records(selected.assign(average_rating=selected["movieId"].map(averages)))
 
 
 @app.get("/movie/search/{query}", status_code=status.HTTP_200_OK)
 def get_movie_search_result(query: str):
-    """Returns matching movies including their ratings."""
+    """returns all movies whose title contains the query"""
     mask = movies["title"].str.contains(query, case=False, regex=False)
-
     avg_ratings = (
         ratings.groupby("movieId")["rating"].agg(average_rating="mean", count="count").reset_index()
     )
@@ -130,6 +145,23 @@ def get_movie_search_result(query: str):
 
     return to_records(result)
 
+
+# @app.get("/movie/recommendet", status_code=status.HTTP_200_OK)
+# def get_random_movies():
+#     """returns movie recommendations"""
+#     selected = movies.sample(n=min(n, len(movies))).copy()
+#     selected_ratings = ratings[ratings["movieId"].isin(selected["movieId"])]
+#     averages = selected_ratings.groupby("movieId")["rating"].mean().round(2)
+#     return to_records(selected.assign(average_rating=selected["movieId"].map(averages)))
+#
+#
+# @app.get("/movie/recommendation/{id}", status_code=status.HTTP_200_OK)
+# def people_who_like_also_liked(id):
+#     """returns all movies that people also liked"""
+#
+#     return to_records(movies[mask])
+#
+#
 
 # # ---------- Neuer Film ----------
 # @app.post("/movie", status_code=status.HTTP_201_CREATED)
