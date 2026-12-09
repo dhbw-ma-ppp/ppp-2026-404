@@ -14,7 +14,9 @@ steps:
 Only movies with at least MIN_RATINGS ratings are used: a movie with one 5-star
 rating is not the best movie, and its vector would be pure chance.
 For similar movies of a movie with fewer ratings, a fallback compares genres and year
-instead; the column "based_on" in the result says which way was used.
+instead. Recommendations for ratings of only such movies use the genres of the rated
+movies, and without any usable ratings the best rated movies.
+The column "based_on" in the result says which way was used.
 """
 
 import numpy as np
@@ -23,7 +25,7 @@ from sklearn.decomposition import TruncatedSVD
 
 from backend.data_analysis.import_data import load_movies, load_ratings
 
-MIN_RATINGS = 20
+MIN_RATINGS = 10
 N_COMPONENTS = 20
 
 
@@ -119,10 +121,15 @@ class SvdRecommender:
         return self._with_titles(table["similarity"], "similarity", based_on=info)
 
     def recommend(self, user_ratings: dict[int, float], n: int = 10) -> pd.DataFrame:
-        """Recommend n movies for ratings like {movieId: rating, ...}."""
+        """Recommend n movies for ratings like {movieId: rating, ...}.
+
+        If none of the rated movies has at least min_ratings ratings, the recommendations
+        are based on the genres of the rated movies instead, and without any usable
+        ratings on the best rated movies (see column "based_on").
+        """
         known = {m: r for m, r in user_ratings.items() if m in self.movie_means.index}
         if not known:
-            raise ValueError(f"none of the rated movies has at least {self.min_ratings} ratings")
+            return self._recommend_by_genres(user_ratings, n)
 
         # the new user as one row of the centered table
         row = pd.Series(0.0, index=self.movie_means.index)
@@ -137,6 +144,53 @@ class SvdRecommender:
         # more between movies than the personal part does
         score = restored.drop(list(known)).sort_values(ascending=False).head(n)
         return self._with_titles(score, "score", based_on="ratings")
+
+    def _recommend_by_genres(self, user_ratings: dict[int, float], n: int) -> pd.DataFrame:
+        """Fallback if none of the rated movies is in the rating model: recommend movies
+        with the genres the user liked; without any genre information the best rated movies.
+
+        Only movies from the rating model are suggested (enough ratings), sorted by genre
+        score first and by their average rating if the score is the same.
+        """
+        # genre profile: every genre of a rated movie gets (rating - 3), so genres of
+        # movies rated above 3 stars count positive and genres below 3 stars negative
+        genre_weights = {}
+        for movie_id, rating in user_ratings.items():
+            if movie_id not in self.movies.index:
+                continue
+            for genre in self.movies.at[movie_id, "genres"]:
+                genre_weights[genre] = genre_weights.get(genre, 0) + (rating - 3)
+
+        candidates = self.movies.loc[self.movie_vectors.index].drop(
+            list(user_ratings), errors="ignore"
+        )
+
+        # no genre information (no ratings, movies without genres, all rated 3 stars):
+        # the best rated movies
+        if not any(genre_weights.values()):
+            best = self.movie_means.loc[candidates.index].sort_values(ascending=False).head(n)
+            return self._with_titles(best, "score", based_on="popular: no usable ratings yet")
+
+        # score of a movie: average weight of its genres, so movies with many genres
+        # are not preferred just because they have more genres
+        def genre_score(genres: list[str]) -> float:
+            if not genres:
+                return 0.0
+            return sum(genre_weights.get(genre, 0) for genre in genres) / len(genres)
+
+        table = pd.DataFrame(
+            {
+                "score": candidates["genres"].apply(genre_score),
+                "average_rating": self.movie_means.loc[candidates.index],
+            }
+        )
+        table = table.sort_values(["score", "average_rating"], ascending=False).head(n)
+
+        info = (
+            f"genres: none of the rated movies was rated at least {self.min_ratings} times, "
+            "so the genres of the rated movies are compared"
+        )
+        return self._with_titles(table["score"], "score", based_on=info)
 
     def _with_titles(self, scores: pd.Series, name: str, based_on: str) -> pd.DataFrame:
         """Turn a Series movieId -> score into a table with title, year, score and

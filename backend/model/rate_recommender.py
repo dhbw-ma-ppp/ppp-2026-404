@@ -127,11 +127,12 @@ def get_user_ratings(username: str) -> dict[int, float]:
 
 
 def recommend_for_user(recommender: SvdRecommender, username: str, n: int = 10) -> pd.DataFrame:
-    """Recommendations based on the saved ratings of one user."""
-    user_ratings = get_user_ratings(username)
-    if not user_ratings:
-        raise ValueError(f"user {username!r} has not rated any movies yet")
-    return recommender.recommend(user_ratings, n)
+    """Recommendations based on the saved ratings of one user.
+
+    A user without ratings (or an unknown username) gets the best rated movies,
+    see column "based_on".
+    """
+    return recommender.recommend(get_user_ratings(username), n)
 
 
 def build_recommender_with_user_ratings() -> SvdRecommender:
