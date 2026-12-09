@@ -9,13 +9,12 @@ from backend.data_analysis.import_data import (
     load_tags,
 )
 
-# from backend.model import (
-#     SvdRecommender,
-#     add_rating,
-#     build_recommender_with_user_ratings,
-#     get_user_ratings,
-#     recommend_for_user,
-# )
+from backend.model import (
+    add_rating,
+    build_recommender_with_user_ratings,
+    get_user_ratings,
+    recommend_for_user,
+)
 
 
 movies = load_movies()
@@ -23,7 +22,8 @@ ratings = load_ratings()
 tags = load_tags()
 links = load_links()
 
-# recommender = build_recommender_with_user_ratings()
+
+recommender = build_recommender_with_user_ratings()
 
 
 app = FastAPI(title="Movie recommendations")
@@ -138,64 +138,44 @@ def get_movie_search_result(query: str):
     )
 
     avg_ratings["average_rating"] = avg_ratings["average_rating"].round(2)
-
     result = movies[mask].merge(avg_ratings, on="movieId", how="left")
-
     result["count"] = result["count"].fillna(0).astype(int)
 
     return to_records(result)
 
 
-# @app.get("/movie/recommendet", status_code=status.HTTP_200_OK)
-# def get_random_movies():
-#     """returns movie recommendations"""
-#     selected = movies.sample(n=min(n, len(movies))).copy()
-#     selected_ratings = ratings[ratings["movieId"].isin(selected["movieId"])]
-#     averages = selected_ratings.groupby("movieId")["rating"].mean().round(2)
-#     return to_records(selected.assign(average_rating=selected["movieId"].map(averages)))
-#
-#
-# @app.get("/movie/recommendation/{id}", status_code=status.HTTP_200_OK)
-# def people_who_like_also_liked(id):
-#     """returns all movies that people also liked"""
-#
-#     return to_records(movies[mask])
-#
-#
+@app.get("/movie/simlar/{id}", status_code=status.HTTP_200_OK)
+def people_who_like_also_liked(id: int, n: int = 10):
+    """returns all movies that people also liked"""
+    try:
+        result = recommender.similar_movies(id, n)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Movie {id} not found")
+    return to_records(result)
 
-# # ---------- Neuer Film ----------
-# @app.post("/movie", status_code=status.HTTP_201_CREATED)
-# def save_new_movie(movie: NewMovie):
-#     """adds a new movie with rating and tags to the DataFrames"""
-#     global movies, ratings, tags
-#
-#     new_id = int(movies["movieId"].max()) + 1
-#     now = int(time.time())
-#
-#     movies = pd.concat(
-#         [movies, pd.DataFrame([{
-#             "movieId": new_id,
-#             "title": movie.title,
-#             "genres": "|".join(movie.genres) or "(no genres listed)",
-#         }])],
-#         ignore_index=True,
-#     )
-#     ratings = pd.concat(
-#         [ratings, pd.DataFrame([{
-#             "userId": 0, "movieId": new_id,
-#             "rating": movie.rating, "timestamp": now,
-#         }])],
-#         ignore_index=True,
-#     )
-#     if movie.tags:
-#         tags = pd.concat(
-#             [tags, pd.DataFrame([
-#                 {"userId": 0, "movieId": new_id, "tag": t, "timestamp": now}
-#                 for t in movie.tags
-#             ])],
-#             ignore_index=True,
-#         )
-#     return {"movieId": new_id, "title": movie.title}
+
+@app.post("/user/{username}/rating", status_code=status.HTTP_201_CREATED)
+def rate_movie(username: str, movie_id: int, rating: float):
+    """saves the rating, a new username gets its own user id,
+    404 if the movie doesn't exist, 422 if the rating or username is invalid"""
+    try:
+        add_rating(recommender, username, movie_id, rating)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Movie {movie_id} not found")
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error))
+    return {"username": username, "ratings": get_user_ratings(username)}
+
+
+@app.get("/user/{username}/recommendations", status_code=status.HTTP_200_OK)
+def recommendations(username: str, n: int = 10):
+    """returns the n movies the user will probably like most,
+    404 if the user hasn't rated any movies yet"""
+    try:
+        result = recommend_for_user(recommender, username, n)
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    return to_records(result)
 
 
 app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
