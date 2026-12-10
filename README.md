@@ -66,8 +66,7 @@ without permission, and publications must cite the dataset:
 
 Because of the licence the files are **not in git**. They are downloaded into
 `backend/data_analysis/data_files/` the first time they are needed (or manually with
-`uv run python backend/data_analysis/download_data.py`). If the GroupLens server is not
-reachable, the script uses a mirror at fast.ai.
+`uv run python backend/data_analysis/download_data.py`).
 
 **Size:** 100,836 ratings and 3,683 tags from 610 users on 9,742 movies
 (`ratings.csv`, `movies.csv`, `tags.csv`, `links.csv`, about 3 MB unpacked).
