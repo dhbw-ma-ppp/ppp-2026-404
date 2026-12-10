@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie search results</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="index.js" defer></script>
+</head>
+
+<body>
+    <header>
+      <h1>Movie search results</h1>
+    </header>
+
+    <main>
+        <section aria-labelledby="results-heading">
+            <h2 id="results-heading">Search results</h2>
+            <div class="username-field">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter your username" autocomplete="username">
+            </div>
+            <p id="search-message" role="status"></p>
+            <ul id="search-results" class="movie-list"></ul>
+            <p><a href="index.html">Back to home</a></p>
+        </section>
+
+        <section aria-labelledby="recommendation-heading">
+            <h2 id="recommendation-heading">Your recommendations</h2>
+            <p id="recommendation-message" role="status"></p>
+            <ul id="recommendation-list"></ul>
+        </section>
+    </main>
+
+</body>
+</html>
