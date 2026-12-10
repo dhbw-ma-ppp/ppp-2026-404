@@ -54,7 +54,8 @@ h1 {
 main {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
     gap: 20px;
     max-width: 1048px;
     margin: -32px auto 64px;
@@ -68,12 +69,6 @@ section {
     border-radius: 18px;
     background: #fffdf8;
     box-shadow: 0 6px 20px rgb(46 30 25 / 5%);
-}
-
-/* Die Suche erstreckt sich über beide Spalten. */
-main > section:first-of-type {
-    grid-column: 1 / -1;
-    box-shadow: 0 12px 32px rgb(46 30 25 / 10%);
 }
 
 h2 {
@@ -95,10 +90,21 @@ form {
     gap: 8px 10px;
 }
 
-form label {
+form label,
+.username-field label {
     grid-column: 1 / -1;
     font-size: 0.9rem;
     font-weight: 600;
+}
+
+.username-field {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+#movie-search-form {
+    margin-bottom: 16px;
 }
 
 input, select, button {
@@ -154,16 +160,8 @@ main li {
     border-top: 1px solid #ded7ce;
 }
 
-#search-results li,
-#selected-movies label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.movie-title {
+.movie-title,
+#recommendation-list li {
     font-weight: 600;
     overflow-wrap: anywhere;
 }
@@ -188,24 +186,43 @@ main li {
     }
 }
 
-#search-results {
-    list-style: none;
-    padding: 0;
-    margin: 16px 0;
+.movie-list {
     display: grid;
     gap: 12px;
 }
 
-#search-results > li {
+.movie-list > li {
     display: grid;
-    gap: 4px;
+    gap: 8px;
+    margin: 0;
     padding: 12px 16px;
     border: 1px solid #8886;
     border-radius: 8px;
 }
 
-#search-results .movie-title {
-    font-weight: 600;
+.movie-details,
+.rating-message {
+    color: #625c60;
+    font-size: 0.9rem;
+}
+
+.rating-form {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.rating-message {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.rating-message:empty,
+#recommendation-message:empty {
+    display: none;
+}
+
+#search-results + p {
+    margin: 16px 0 0;
 }
 
 .random-movies {
