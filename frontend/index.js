@@ -116,8 +116,91 @@ function createRatingRow(movie) {
     });
 
     form.append(select, button);
-    item.append(form, message);
+    item.append(form, message, createSimilarMovies(movie, title.textContent));
     return item;
+}
+
+function createSimilarMovies(movie, label) {
+    const container = document.createElement("div");
+    container.className = "similar-movies";
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "secondary-button";
+    toggle.textContent = "People who liked this also liked";
+    toggle.setAttribute("aria-expanded", "false");
+
+    const panel = document.createElement("div");
+    panel.className = "similar-panel";
+    panel.hidden = true;
+    panel.id = `similar-${movie.movieId}-${crypto.randomUUID()}`;
+    panel.setAttribute("aria-label", `Movies similar to ${label}`);
+    toggle.setAttribute("aria-controls", panel.id);
+
+    let loaded = false;
+    toggle.addEventListener("click", async () => {
+        const open = toggle.getAttribute("aria-expanded") !== "true";
+        toggle.setAttribute("aria-expanded", String(open));
+        panel.hidden = !open;
+        if (open && !loaded) {
+            loaded = await loadSimilarMovies(movie.movieId, panel);
+        }
+    });
+
+    container.append(toggle, panel);
+    return container;
+}
+
+async function loadSimilarMovies(movieId, panel) {
+    const message = document.createElement("p");
+    message.className = "similar-message";
+    message.setAttribute("role", "status");
+    message.textContent = "Loading similar movies…";
+    panel.replaceChildren(message);
+
+    try {
+        const response = await fetch(`/movie/similar/${encodeURIComponent(movieId)}?n=10`);
+        if (response.status === 404) {
+            message.textContent = "This movie is not in the dataset.";
+            return true;
+        }
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const movies = await response.json();
+        if (!movies.length) {
+            message.textContent = "No similar movies found.";
+            return true;
+        }
+
+        // the backend says how the result was found: "ratings" or a fallback
+        // (genres and year) for movies with only a few ratings
+        const basedOn = movies[0].based_on;
+        message.textContent = basedOn === "ratings"
+            ? "Rated alike by the same people:"
+            : `Based on ${basedOn}.`;
+
+        const list = document.createElement("ul");
+        list.className = "similar-list";
+        for (const similar of movies) {
+            const item = document.createElement("li");
+            item.textContent = movieTitle(similar);
+            if (similar.ratings != null) {
+                const count = document.createElement("span");
+                count.className = "movie-details";
+                count.textContent = ` · ${similar.ratings} ratings`;
+                item.append(count);
+            }
+            list.append(item);
+        }
+        panel.append(list);
+        return true;
+    } catch (error) {
+        message.textContent = "Could not load similar movies. Try again.";
+        console.error(error);
+        return false;
+    }
 }
 
 async function showSearchResults(searchTerm) {

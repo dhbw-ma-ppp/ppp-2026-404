@@ -221,6 +221,48 @@ main li {
     display: none;
 }
 
+/* "People who liked this also liked" */
+.secondary-button {
+    justify-self: start;
+    min-height: 38px;
+    padding: 6px 14px;
+    border-color: #831e36;
+    background: transparent;
+    color: #831e36;
+}
+
+.secondary-button:enabled:hover {
+    background: #f6e7ea;
+}
+
+.secondary-button[aria-expanded="true"] {
+    background: #f6e7ea;
+}
+
+.similar-movies {
+    display: grid;
+    gap: 8px;
+}
+
+.similar-panel {
+    padding: 10px 14px;
+    border-left: 3px solid #831e36;
+    border-radius: 0 8px 8px 0;
+    background: #faf6f0;
+}
+
+.similar-message {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.similar-list li {
+    margin: 6px 0 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+}
+
 #search-results + p {
     margin: 16px 0 0;
 }
