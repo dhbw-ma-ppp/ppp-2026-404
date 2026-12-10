@@ -12,10 +12,8 @@ Enter a few ratings and get recommendations.
 
 ```
 uv sync
-<the command that starts your app>
+python main.py (optionally --test to run smaller api/backend tests)
 ```
-
-Run the tests with `uv run pytest`.
 
 ## The data
 
@@ -32,10 +30,10 @@ Download link for dataset: https://files.grouplens.org/datasets/movielens/ml-lat
 
 | Member | GitHub | Main work packages |
 |---|---|---|
-|Henri|DataTrashHenri| |
-|Philip|PhilPL21||
-|Amelie|HuckleBerryFinn550||
-|Maximilian|maxwotschke||
+|Henri|DataTrashHenri|Project structure, tests|
+|Philip|PhilPL21|Frontend html/css/js|
+|Amelie|HuckleBerryFinn550|API backend using FastAPI|
+|Maximilian|maxwotschke|Model training, Data analysis|
 
 The work packages are on the Project board of this repository. How we work: see
 [WORKFLOW.md](WORKFLOW.md).
