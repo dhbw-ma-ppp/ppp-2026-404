@@ -1,90 +1,191 @@
-async function showSearchResults() {
+const usernameInput = document.querySelector("#username");
+const searchMessage = document.querySelector("#search-message");
+const resultsList = document.querySelector("#search-results");
+const recommendationMessage = document.querySelector("#recommendation-message");
+const recommendationList = document.querySelector("#recommendation-list");
 
-    const heading = document.querySelector("#results-heading");
-    const message = document.querySelector("#search-message");
-    const resultsList = document.querySelector("#search-results");
+let recommendationRequest = 0;
+let savingRating = false;
 
-    const params = new URLSearchParams(window.location.search);
-    const searchTerm = (params.get("title") || "").trim();
+function movieTitle(movie) {
+    return movie.year == null ? movie.title : `${movie.title} (${movie.year})`;
+}
 
-    if (searchTerm === "") {
-        message.textContent = "Enter a movie title on the home page to start a search.";
+function rememberMovie(movie) {
+    const { movieId, title, year } = movie;
+    const movies = JSON.parse(localStorage.getItem("selectedMovies") || "[]");
+    const others = movies.filter(saved => saved.movieId !== movieId);
+    localStorage.setItem("selectedMovies", JSON.stringify([{ movieId, title, year }, ...others]));
+}
+
+async function rateMovie(movie, select, button, message) {
+    const username = usernameInput.value.trim();
+    if (!username) {
+        message.textContent = "Enter your username to save this rating.";
+        usernameInput.focus();
         return;
     }
 
-    heading.textContent = `Search results for “${searchTerm}”`;
-    message.textContent = "Searching for movies...";
+    if (savingRating) {
+        message.textContent = "Wait for the current rating to finish saving.";
+        return;
+    }
+
+    const rating = select.value;
+    const params = new URLSearchParams({ movie_id: movie.movieId, rating });
+    savingRating = true;
+    select.disabled = true;
+    button.disabled = true;
+    message.textContent = "Saving rating…";
 
     try {
-        const url = `/movie/search/${encodeURIComponent(searchTerm)}`;
-        const response = await fetch(url);
+        const response = await fetch(
+            `/user/${encodeURIComponent(username)}/rating?${params}`,
+            { method: "POST" }
+        );
 
         if (!response.ok) {
-            throw new Error(`Movie search failed (HTTP ${response.status}).`);
-        }
-
-        const movies = await response.json();
-
-        if (!Array.isArray(movies)) {
-            throw new Error("The search endpoint did not return a movie list.");
-        }
-
-        // Eine leere Liste ist eine erfolgreiche Suche mit null Treffern.
-        if (movies.length === 0) {
-            message.textContent = "No movies found.";
+            const error = await response.json().catch(() => null);
+            message.textContent = typeof error?.detail === "string"
+                ? error.detail
+                : "Could not save your rating. Try again.";
             return;
         }
 
-        for (const movie of movies) {
-            const item = document.createElement("li");
-            // dataset.movieId erzeugt am <li> das HTML-Attribut data-movie-id.
-            // Damit kannst du den Film später beim Bewerten wiedererkennen.
-            item.dataset.movieId = movie.movieId;
-            const title = document.createElement("span");
-            title.className = "movie-title";
-            title.textContent = movie.title;
-            // load_movies() trennt das Erscheinungsjahr bereits vom Titel.
-            // Nur wenn ein Jahr vorhanden ist, hängen wir es in Klammern an.
-            if (movie.year != null) {
-                title.textContent += ` (${movie.year})`;
-            }
-            item.appendChild(title);
+        message.textContent = `Saved ${rating}/5 for ${username}.`;
+        rememberMovie(movie);
 
-            // genres ist eine Liste. Aus ["Action", "Drama"] wird "Action, Drama".
-            if (movie.genres.length > 0) {
-                const genres = document.createElement("span");
-                genres.textContent = movie.genres.join(", ");
-                item.appendChild(genres);
-            }
-
-            const rating = document.createElement("span");
-            rating.className = "movie-rating";
-
-            if (movie.count === 0) {
-                rating.textContent = " · Not yet rated (0 ratings)";
-            } else {
-                const label = movie.count === 1 ? "rating" : "ratings";
-                rating.textContent = ` · Rating: ${movie.average_rating} (${movie.count} ${label})`;
-            }
-
-            item.appendChild(rating);
-
-            // Der fertige Eintrag kommt in <ul id="search-results">.
-            resultsList.appendChild(item);
-        }
-
-        if (movies.length === 1) {
-            message.textContent = "1 movie found.";
-        } else {
-            message.textContent = `${movies.length} movies found.`;
+        if (usernameInput.value.trim() === username) {
+            showRecommendations();
         }
     } catch (error) {
-        // Auf der Seite steht eine kurze Meldung. Die Fehlerursache steht
-        // in der Browserkonsole, beispielsweise ein HTTP-Fehler der API.
-        message.textContent = "Could not load the search results. Please try again.";
+        message.textContent = "Could not save your rating. Try again.";
+        console.error(error);
+    } finally {
+        savingRating = false;
+        select.disabled = false;
+        button.disabled = false;
+    }
+}
+
+function createRatingRow(movie) {
+    const item = document.createElement("li");
+    const title = document.createElement("span");
+    title.className = "movie-title";
+    title.textContent = movieTitle(movie);
+    item.append(title);
+
+    const details = [];
+    if (movie.genres?.length) {
+        details.push(movie.genres.join(", "));
+    }
+    if (movie.count === 0) {
+        details.push("No community ratings yet");
+    } else if (movie.average_rating != null) {
+        details.push(`★ ${movie.average_rating}/5 (${movie.count} ratings)`);
+    }
+    if (details.length) {
+        const metadata = document.createElement("span");
+        metadata.className = "movie-details";
+        metadata.textContent = details.join(" · ");
+        item.append(metadata);
+    }
+
+    const form = document.createElement("form");
+    form.className = "rating-form";
+
+    const select = document.createElement("select");
+    select.required = true;
+    select.setAttribute("aria-label", `Your rating for ${title.textContent}`);
+    select.add(new Option("Choose rating", ""));
+    for (let rating = 0.5; rating <= 5; rating += 0.5) {
+        select.add(new Option(`${rating} ${rating === 1 ? "star" : "stars"}`, rating));
+    }
+
+    const button = document.createElement("button");
+    button.textContent = "Save rating";
+    button.type = "submit";
+
+    const message = document.createElement("p");
+    message.className = "rating-message";
+    message.setAttribute("role", "status");
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        rateMovie(movie, select, button, message);
+    });
+
+    form.append(select, button);
+    item.append(form, message);
+    return item;
+}
+
+async function showSearchResults(searchTerm) {
+    searchMessage.textContent = "Searching for movies…";
+
+    try {
+        const response = await fetch(`/movie/search/${encodeURIComponent(searchTerm)}`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const movies = await response.json();
+        resultsList.replaceChildren(...movies.map(createRatingRow));
+        searchMessage.textContent = movies.length
+            ? `${movies.length} ${movies.length === 1 ? "movie" : "movies"} found.`
+            : "No movies found.";
+    } catch (error) {
+        searchMessage.textContent = "Could not load the search results. Try again.";
         console.error(error);
     }
 }
+
+async function showRecommendations() {
+    const username = usernameInput.value.trim();
+    const request = ++recommendationRequest;
+    recommendationList.replaceChildren();
+
+    if (!username) {
+        recommendationMessage.textContent = "Enter your username to see recommendations.";
+        return;
+    }
+
+    recommendationMessage.textContent = "Loading recommendations…";
+
+    try {
+        const response = await fetch(
+            `/user/${encodeURIComponent(username)}/recommendations?n=10`,
+            { cache: "no-store" }
+        );
+        const result = await response.json();
+        if (request !== recommendationRequest) {
+            return;
+        }
+
+        if (response.status === 404) {
+            recommendationMessage.textContent =
+                "Rate a movie with several community ratings to get recommendations.";
+            return;
+        }
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        for (const movie of result) {
+            const item = document.createElement("li");
+            item.textContent = movieTitle(movie);
+            recommendationList.append(item);
+        }
+
+        recommendationMessage.textContent = result.length ? "" : "No recommendations found.";
+    } catch (error) {
+        if (request === recommendationRequest) {
+            recommendationMessage.textContent = "Could not load recommendations. Try again.";
+        }
+        console.error(error);
+    }
+}
+
 
 async function showRandomFilms() {
     const stage = document.querySelector("#random-movie-stage");
@@ -113,52 +214,55 @@ async function showRandomFilms() {
             if (movie.year != null) {
                 title.textContent += ` (${movie.year})`;
             }
+
             if (movie.average_rating != null) {
-                const rating = movie.average_rating.toLocaleString("en-EN");
-                title.textContent += ` · ★ ${rating}/5`;
-            }
-            else {
+                title.textContent += ` · ★ ${movie.average_rating}/5`;
+            } else {
                 title.textContent += " · not yet rated";
             }
 
             group.appendChild(title);
         }
 
-
-
-        // Zwei identische Gruppen sorgen für einen nahtlosen Durchlauf.
         const copy = group.cloneNode(true);
         copy.setAttribute("aria-hidden", "true");
 
         const track = document.createElement("div");
         track.className = "random-movie-track";
         track.append(group, copy);
+
         stage.replaceChildren(track);
+
     } catch (error) {
         stage.textContent = "The films could not load.";
-        console.error("Error while loading random films:", error);
+        console.error(error);
     }
 }
 
-if (document.querySelector("#random-movie-stage")) {
+
+usernameInput.value = localStorage.getItem("movieUsername") || "";
+usernameInput.addEventListener("change", () => {
+    localStorage.setItem("movieUsername", usernameInput.value.trim());
+    showRecommendations();
+});
+showRecommendations();
+
+if (resultsList) {
+    const params = new URLSearchParams(window.location.search);
+    const searchTerm = (params.get("title") || "").trim();
+    if (searchTerm) {
+        document.querySelector("#results-heading").textContent = `Search results for "${searchTerm}"`;
+        showSearchResults(searchTerm);
+    } else {
+        searchMessage.textContent = "Enter a movie title on the home page to start a search.";
+    }
+} else {
+    const recentMovies = JSON.parse(localStorage.getItem("selectedMovies") || "[]");
+    const recentSection = document.querySelector("#recent-movies");
+    if (recentMovies.length) {
+        recentSection.querySelector(".movie-list").replaceChildren(...recentMovies.map(createRatingRow));
+        recentSection.hidden = false;
+    }
+
     showRandomFilms();
 }
-
-if (document.querySelector("#search-results")) {
-    showSearchResults();
-}
-
-//Leerzeichen ausfiltern
-const searchInput = document.querySelector('input[name="title"]');
-
-if (searchInput && searchInput.from) {
-    searchInput.form.addEventListener("submit", (event) => {
-        if (searchInput.value.trim() === "") {
-            event.preventDefault();
-            searchInput.setCustomValidity("Bitte gib einen Filmtitel ein.");
-            searchInput.reportValidity();
-        }
-        });
-}
-
-// Durch defer in suche.html sind Überschrift, Meldung und Liste jetzt verfügbar.

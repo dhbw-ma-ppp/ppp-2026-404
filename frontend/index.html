@@ -8,72 +8,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body>
-    <header>
+<header>
     <h1>
         Movie Recommender
     </h1>
-    </header>
-    <main>
-    <section>
-    <h2>Search movies</h2>
+</header>
+<main>
+    <section aria-labelledby="rating-heading">
+        <h2 id="rating-heading">Rate movies</h2>
+        <div class="username-field">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter your username" autocomplete="username">
+        </div>
 
-    <form action="suche.html" method="get">
-        <label for="movie-search">Movie title</label>
-        <input
-        type="text"
-        id="movie-search"
-        name="title"
-        placeholder="Enter a movie title"
-        required
-        pattern=".*\S.*"
-        title="Bitte gib einen Filmtitel ein.">
-        <button type="submit">Search</button>
-    </form>
-</section>
-
-
-    <section>
-        <h2>Rate movies</h2>
-        <p>Give each movie a rating from 1 to 5.</p>
-        <ul id="selected-movies"></ul>
-        <template id="search-result-template">
-            <li>
-                <label>
-                    <span class="movie-title"></span>
-                    - Your rating
-                    <select class="movie-raiting">
-                        <option value="">Choose rating</option>
-                        <option value="1">1 star</option>
-                        <option value="2">2 stars</option>
-                        <option value="3">3 stars</option>
-                        <option value="4">4 stars</option>
-                        <option value="5">5 stars</option>
-                    </select>
-                </label>
-            </li>
-        </template>
+        <form id="movie-search-form" action="suche.html" method="get">
+            <label for="movie-search">Movie title</label>
+            <input
+                    type="text"
+                    id="movie-search"
+                    name="title"
+                    placeholder="Enter a movie title"
+                    required
+                    pattern=".*\S.*"
+                    title="Enter a movie title.">
+            <button type="submit">Search</button>
+        </form>
+        <p>Search for a movie to rate.</p>
+        <div id="recent-movies" hidden>
+            <h3 id="recent-movies-heading">Recent movies</h3>
+            <ul class="movie-list" aria-labelledby="recent-movies-heading"></ul>
+        </div>
     </section>
 
-    <section>
-        <h2>Your recommendations</h2>
-
+    <section aria-labelledby="recommendation-heading">
+        <h2 id="recommendation-heading">Your recommendations</h2>
+        <p id="recommendation-message" role="status"></p>
         <ul id="recommendation-list"></ul>
-
-        <!-- Vorlage für einen empfohlenen Film -->
-        <template id="recommendation-template">
-            <li>
-                <span class="movie-title"></span>
-            </li>
-        </template>
     </section>
 
     <section class="random-movies" aria-labelledby="random-heading">
-    <h2 id="random-heading">Random films</h2>
-    <div id="random-movie-stage" class="random-movie-stage">
-        load films
-    </div>
+        <h2 id="random-heading">Random films</h2>
+        <div id="random-movie-stage" class="random-movie-stage">
+            load films
+        </div>
     </section>
 
-    </main>
+</main>
 </body>
 </html>
